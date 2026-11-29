@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       email:
-        description: "Send the alert to this address (blank = ALERT_EMAIL secret)"
+        description: "Send the alert to this address (blank = EMAIL_TO secret)"
         required: false
         default: ""
       status:
@@ -55,13 +55,13 @@ jobs:
         if: steps.vix.outputs.notify == 'true' || (github.event_name == 'workflow_dispatch' && inputs.always_notify)
         uses: dawidd6/action-send-mail@v3
         with:
-          server_address: ${{ secrets.SMTP_SERVER }}
-          server_port: 465
-          secure: true
+          server_address: ${{ secrets.SMTP_HOST }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          secure: ${{ secrets.SMTP_PORT == '465' }}
           username: ${{ secrets.SMTP_USERNAME }}
           password: ${{ secrets.SMTP_PASSWORD }}
-          from: India VIX Watch <${{ secrets.SMTP_USERNAME }}>
-          to: ${{ inputs.email || secrets.ALERT_EMAIL }}
+          from: ${{ secrets.EMAIL_FROM }}
+          to: ${{ inputs.email || secrets.EMAIL_TO }}
           subject: ${{ steps.vix.outputs.subject }}
           body: ${{ steps.vix.outputs.body }}
 
@@ -69,12 +69,12 @@ jobs:
         if: failure()
         uses: dawidd6/action-send-mail@v3
         with:
-          server_address: ${{ secrets.SMTP_SERVER }}
-          server_port: 465
-          secure: true
+          server_address: ${{ secrets.SMTP_HOST }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          secure: ${{ secrets.SMTP_PORT == '465' }}
           username: ${{ secrets.SMTP_USERNAME }}
           password: ${{ secrets.SMTP_PASSWORD }}
-          from: India VIX Watch <${{ secrets.SMTP_USERNAME }}>
-          to: ${{ inputs.email || secrets.ALERT_EMAIL }}
+          from: ${{ secrets.EMAIL_FROM }}
+          to: ${{ inputs.email || secrets.EMAIL_TO }}
           subject: "India VIX Watch FAILED"
           body: "The run failed, so no signal was checked. See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
